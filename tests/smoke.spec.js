@@ -78,7 +78,7 @@ async function openTestCard(page, index) {
 
 test("english test (t6) opens with 7 topics of 10 questions each", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 5); // ממוין לפי תאריך: t6 (13.12) הוא הכרטיס השישי
+  await openTestCard(page, 6); // ממוין לפי תאריך: t6 (13.12) הוא הכרטיס השביעי (t10 מ־30.11 לפניו)
   await expect(page.locator("#subjectBody .card.tap")).toHaveCount(7);
   for (let i = 0; i < 7; i++) {
     await openTopic(page, i);
@@ -93,7 +93,7 @@ test("english test (t6) opens with 7 topics of 10 questions each", async ({ page
 
 test("english choice answer marks correct", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 5);
+  await openTestCard(page, 6);
   await openTopic(page, 0); // אותיות — שאלה 1: האות הגדולה של a היא A
   const card = page.locator("#topicBody .qcard").first();
   await card.locator(".choicebtn", { hasText: "A" }).first().click();
@@ -103,7 +103,7 @@ test("english choice answer marks correct", async ({ page }) => {
 
 test("english number answer via numpad marks correct", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 5);
+  await openTestCard(page, 6);
   await openTopic(page, 3); // מספרים — שאלה 1: three -> 3
   const card = page.locator("#topicBody .qcard").first();
   await card.locator(".ansfield").click();
@@ -114,10 +114,25 @@ test("english number answer via numpad marks correct", async ({ page }) => {
 
 test("english text answer is case-insensitive", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 5);
+  await openTestCard(page, 6);
   await openTopic(page, 5); // חיות — שאלה 8 (אינדקס 7): dog, מוקלד עם אות גדולה
   const card = page.locator("#topicBody .qcard").nth(7);
   await card.locator(".textfield").fill("Dog");
   await card.getByRole("button", { name: /בדוק/ }).click();
   await expect(card.locator(".badge.green")).toBeVisible();
+});
+
+test("financial education test (t10) opens with 4 topics of 10 questions each", async ({ page }) => {
+  await register(page);
+  await openTestCard(page, 5); // ממוין לפי תאריך: t10 (30.11) הוא הכרטיס השישי
+  await expect(page.locator("#subjectBody .card.tap")).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await openTopic(page, i);
+    const cards = page.locator("#topicBody .qcard");
+    for (let j = 0; j < 10; j++) {
+      await expect(cards.nth(j).locator(".ansfield, .cmpbtn, .parentonly-note").first()).toBeVisible();
+    }
+    await page.locator('#view-topic [data-back="subject"]').click();
+    await expect(page.locator("#view-subject.active")).toBeVisible();
+  }
 });
