@@ -679,7 +679,7 @@ function resetQuestion(tid,qi){
   delete db.progress[key];
   if(db.ans) delete db.ans[key];
   pqRemove(key);
-  saveDB(); renderTopic(tid);
+  saveDB(); renderTopic(tid,true);
 }
 
 // ---------- מקלדת מספרים פנימית ----------
@@ -949,7 +949,7 @@ function checkQuestion(tid,qi){
       touchStreak(); saveDB();
       fb.innerHTML='<div class="fb-ok">נכון! 🎉 כל הכבוד!</div>';
     }
-    setTimeout(()=>renderTopic(tid),1100);
+    setTimeout(()=>renderTopic(tid,true),1100);
   } else {
     a.n++; saveDB();
     if(a.n===1){
@@ -960,7 +960,7 @@ function checkQuestion(tid,qi){
       db.progress[key]="review";
       touchStreak(); saveDB();
       fb.innerHTML='<div class="fb-ask">🙋 נראה שצריך עזרה — קרא להורה. השאלה סומנה ״צריך חיזוק״.</div>';
-      setTimeout(()=>renderTopic(tid),1400);
+      setTimeout(()=>renderTopic(tid,true),1400);
     }
   }
 }
@@ -1131,10 +1131,10 @@ function touchStreak(){
 
 // ---------- ניווט בין מסכים ----------
 let currentSubject = null, currentTopic = null, currentTest = null;
-function show(id){
+function show(id, keepScroll){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   $("view-"+id).classList.add("active");
-  window.scrollTo(0,0);
+  if(!keepScroll) window.scrollTo(0,0);
 }
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-back]");
@@ -1274,7 +1274,7 @@ function renderSubject(sid, testId){
 
 // ---------- נושא: תרגול ----------
 const ST_LABEL = {answered:"ממתין להורה ⏳", correct:"נכון! 🎉", review:"צריך חיזוק 💪"};
-function renderTopic(tid){
+function renderTopic(tid, keepScroll){
   currentTopic = tid;
   const t = TOPICS.find(x=>x.id===tid);
   $("topicTitle").textContent = t.title;
@@ -1298,7 +1298,8 @@ function renderTopic(tid){
     body.appendChild(card);
   });
   updateTopicProg(t);
-  show("topic");
+  // רינדור חוזר של אותו נושא (אחרי בדיקת תשובה / ניסיון מחדש) שומר על הגלילה — לא קופץ לראש העמוד
+  show("topic", keepScroll);
 }
 function updateTopicProg(t){
   let ans=0;

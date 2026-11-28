@@ -136,3 +136,21 @@ test("financial education test (t10) opens with 4 topics of 10 questions each", 
     await expect(page.locator("#view-subject.active")).toBeVisible();
   }
 });
+
+test("checking an answer keeps the scroll position (no jump to top)", async ({ page }) => {
+  await register(page);
+  await openTestCard(page, 5); // t10 (30.11)
+  await openTopic(page, 0); // התפתחות אמצעי התשלום
+  const card = page.locator("#topicBody .qcard").nth(9); // שאלה 10: איזה מהבאים הוא מטבע ישראלי?
+  await card.scrollIntoViewIfNeeded();
+  const yBefore = await page.evaluate(() => window.scrollY);
+  expect(yBefore).toBeGreaterThan(200);
+  await card.locator(".cmpbtn", { hasText: "שקל" }).click();
+  await card.getByRole("button", { name: /בדוק/ }).click();
+  await expect(card.locator(".badge.green")).toBeVisible();
+  await page.waitForTimeout(1800); // עובר את ה־1100ms של הרינדור החוזר
+  const yAfter = await page.evaluate(() => window.scrollY);
+  // הכרטיס שנענה מתקצר (תגית במקום כפתורי בחירה), אז הגלילה יכולה להתכווץ מעט — אבל לא לקפוץ לראש העמוד
+  expect(yAfter).toBeGreaterThan(200);
+  expect(Math.abs(yAfter - yBefore)).toBeLessThan(150);
+});
