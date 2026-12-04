@@ -16,6 +16,20 @@ async function openTopic(page, index) {
   await expect(page.locator("#topicBody .qcard")).toHaveCount(10);
 }
 
+// דמה להשמעת קליפים: מחליפים את HTMLAudioElement.play לפני טעינת הדף
+// ורושמים כל קריאה (מקור הקובץ). ב־Chromium ללא התקן קול אי אפשר
+// לבדוק ניגון אמיתי, לכן הדמה מחזירה הצלחה או כישלון לפי ok.
+function stubAudio(page, ok) {
+  return page.addInitScript((working) => {
+    window.__audioCalls = [];
+    HTMLAudioElement.prototype.play = function () {
+      window.__audioCalls.push({ src: this.currentSrc || this.src });
+      if (!working) return Promise.reject(new Error("play failed"));
+      return Promise.resolve();
+    };
+  }, ok);
+}
+
 test("kita-alef home shows 6 topics", async ({ page }) => {
   await registerKita(page);
   await expect(page.locator("#homeTopics .card.tap")).toHaveCount(6);
@@ -63,6 +77,7 @@ test("wrong choice twice shows a hint, third time marks needs-review", async ({ 
 test("speak button clicks without a page error", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  await stubAudio(page, true);
   await registerKita(page);
   await openTopic(page, 1); // צלילים
   const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
@@ -75,6 +90,7 @@ test("speak button clicks without a page error", async ({ page }) => {
 test("letters hear-and-pick: first questions have no big letter, speak button works", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  await stubAudio(page, true);
   await registerKita(page);
   await openTopic(page, 0); // אותיות — 5 שאלות שמיעה, אחר כך 5 אותיות דומות
   const cards = page.locator("#topicBody .qcard");
@@ -94,6 +110,7 @@ test("letters hear-and-pick: first questions have no big letter, speak button wo
 test("nikud topic: 10 questions, hear-a-syllable, picture and pointed-letter types", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  await stubAudio(page, true);
   await registerKita(page);
   await openTopic(page, 5); // ניקוד
   const cards = page.locator("#topicBody .qcard");
@@ -154,36 +171,39 @@ function stubSpeech(page, voices, working) {
   );
 }
 
-test("speak button calls speechSynthesis with the say text and he-IL", async ({ page }) => {
+test("speak button plays the pre-recorded clip for the question", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  await stubAudio(page, true);
   await stubSpeech(page, [{ name: "Carmit", lang: "he-IL" }], true);
   await registerKita(page);
-  await openTopic(page, 0); // אותיות — שאלה 1: say הוא "אלף"
+  await openTopic(page, 0); // אותיות — שאלה 1: הקליפ הוא audio/1-0.mp3
   const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
   await btn.click();
   await page.waitForTimeout(300);
-  const calls = await page.evaluate(() => window.__ttsCalls);
-  const speakCalls = calls.filter((c) => c.call === "speak");
-  expect(speakCalls).toHaveLength(1);
-  expect(speakCalls[0].text).toBe("אלף");
-  expect(speakCalls[0].lang).toBe("he-IL");
-  expect(calls.some((c) => c.call === "getVoices")).toBe(true);
+  const calls = await page.evaluate(() => window.__audioCalls);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].src.startsWith("data:audio/mpeg;base64,")).toBe(true); // הקליפ מוטמע ב־audio.js
+  const clipCount = await page.evaluate(() => Object.keys(AUDIO).length);
+  expect(clipCount).toBe(60);
+  const ttsCalls = await page.evaluate(() => window.__ttsCalls);
+  expect(ttsCalls.filter((c) => c.call === "speak")).toHaveLength(0); // הגיבוי לא הופעל
   await expect(btn).toHaveAttribute("data-spoken", "1");
   await page.waitForTimeout(1800);
   await expect(btn).toHaveText("🔊"); // ההשמעה הצליחה — לא מוצג 🔇
   expect(errors).toEqual([]);
 });
 
-test("speak button shows a mute state when no voice can speak", async ({ page }) => {
+test("speak button shows a mute state when clip and fallback both fail", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await stubSpeech(page, [], false); // אין קולות, וההשמעה לא מתחילה
+  await stubAudio(page, false); // הקליפ נכשל
+  await stubSpeech(page, [], false); // אין קולות, והגיבוי לא מתחיל
   await registerKita(page);
   await openTopic(page, 0);
   const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
   await btn.click();
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3500);
   await expect(btn).toHaveText("🔇");
   await expect(btn).toHaveAttribute("aria-label", "אין קול בעברית במכשיר הזה");
   expect(errors).toEqual([]);

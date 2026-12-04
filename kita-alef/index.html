@@ -203,6 +203,7 @@ details.pcoll[open] .chev{transform:rotate(180deg)}
   </section>
 
 </div>
+<script src="audio.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -219,6 +220,8 @@ details.pcoll[open] .chev{transform:rotate(180deg)}
       שדה אופציונלי say:"<טקסט להשמעה במקום השאלה>":
       שם אות בשאלות שמיעה, מילה בשאלות הברה, או הוראה בניסוח
       מדויק כשהקריאה הרגילה (שאלה + big) נשמעת מוזר.
+      שמות אותיות נכתבים לפעמים בכתיב מרווח (״גי מל״, ״הי״) כי
+      מנוע הדיבור מבטא ״גימל״ כ״גמל״ ו״הא״ כ״אה״ — לא לתקן לכתיב הרגיל.
       האפשרויות מעורבבות אוטומטית לפי מפתח השאלה, אז התשובה הנכונה
       לא יושבת תמיד באותו מקום.
    5. כלל ברזל: רמז, תווית או דוגמה אסורים לגלות את התשובה.
@@ -304,14 +307,14 @@ const TOPICS = [
 const CHECK = {
 "1-0":{"type":"choice","options":["א","ב","ג"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"אלף"},
 "1-1":{"type":"choice","options":["ב","כ","ד"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"בית"},
-"1-2":{"type":"choice","options":["ג","ח","נ"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"גימל"},
+"1-2":{"type":"choice","options":["ג","ח","נ"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"גי מל"},
 "1-3":{"type":"choice","options":["ד","ר","ה"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"דלת"},
-"1-4":{"type":"choice","options":["ה","ח","ת"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"הא"},
-"1-5":{"type":"choice","options":["ב","כ","ד"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ב"},
-"1-6":{"type":"choice","options":["ד","ר","ח"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ד"},
-"1-7":{"type":"choice","options":["ח","ה","ת"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ח"},
-"1-8":{"type":"choice","options":["ו","ז","ן"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ו"},
-"1-9":{"type":"choice","options":["כ","ב","ח"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"כ"},
+"1-4":{"type":"choice","options":["ה","ח","ת"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו טוב לשם האות","say":"הי"},
+"1-5":{"type":"choice","options":["ב","כ","ד"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ב","say":"מצאו את האות בית בין האותיות הדומות"},
+"1-6":{"type":"choice","options":["ד","ר","ח"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ד","say":"מצאו את האות דלת בין האותיות הדומות"},
+"1-7":{"type":"choice","options":["ח","ה","ת"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ח","say":"מצאו את האות חית בין האותיות הדומות"},
+"1-8":{"type":"choice","options":["ו","ז","ן"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"ו","say":"מצאו את האות וו בין האותיות הדומות"},
+"1-9":{"type":"choice","options":["כ","ב","ח"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה — חפשו מה שונה ביניהן","big":"כ","say":"מצאו את האות כף בין האותיות הדומות"},
 "2-0":{"type":"choice","options":["כ","ג","ד"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"🐶"},
 "2-1":{"type":"choice","options":["ח","כ","ת"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🐱"},
 "2-2":{"type":"choice","options":["ב","פ","מ"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"🏠"},
@@ -353,7 +356,7 @@ const CHECK = {
 "5-8":{"type":"choice","options":["🍎","🍓","🍇"],"answer":0,"hint":"ספרו מההתחלה, מהצד הימני: איזו תמונה באה ראשונה?","pic":"🍎 🍓 🍇"},
 "5-9":{"type":"choice","options":["🍎","🍓","🍇"],"answer":2,"hint":"ספרו מההתחלה, מהצד הימני: איזו תמונה באה אחרונה? היא בצד השמאלי.","pic":"🍎 🍓 🍇"},
 "6-0":{"type":"choice","options":["בָּ","בִּ","בּוּ"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו למילה — מה הצליל הראשון שלה?","say":"בננה"},
-"6-1":{"type":"choice","options":["מָ","מִ","מוּ"],"answer":1,"hint":"לחצו שוב על הרמקול והקשיבו למילה — מה הצליל הראשון שלה?","say":"מיץ"},
+"6-1":{"type":"choice","options":["מָ","מִ","מוּ"],"answer":1,"hint":"לחצו שוב על הרמקול והקשיבו למילה — מה הצליל הראשון שלה?","say":"המילה מיץ"},
 "6-2":{"type":"choice","options":["כָּ","כֹּ","כִּ"],"answer":1,"hint":"לחצו שוב על הרמקול והקשיבו למילה — מה הצליל הראשון שלה?","say":"כוס"},
 "6-3":{"type":"choice","options":["בֻּ","בָּ","בִּ"],"answer":0,"hint":"לחצו שוב על הרמקול והקשיבו למילה — מה הצליל הראשון שלה?","say":"בובה"},
 "6-4":{"type":"choice","options":["בָּ","מָּ","גָּ"],"answer":0,"hint":"אמרו את המילה לאט — באיזו הברה היא מתחילה?","pic":"🍌"},
@@ -429,12 +432,16 @@ function shuffleSeeded(arr, seed){
   }
   return a;
 }
-// הקראה בקול (he-IL) — הילדים עוד לא קוראים
+// הקראה בקול — קליפים מוקלטים מראש (audio.js, data URI לכל שאלה),
+// כי הקול המובנה של הדפדפן מעוות אותיות בודדות ומתעלם מניקוד.
+// speechSynthesis נשאר רק כגיבוי אם הקובץ לא נטען/לא מושמע.
 // רשימת הקולות נטענת אסינכרונית, לכן טוענים אותה מראש ומאזינים לשינוי.
 // בלי קול עברית זמין ההשמעה נכשלת בשקט — לכן בוחרים קול he-IL כשיש,
 // ונופלים לקול ברירת המחדל כשהוא חסר.
 let heVoice = null;
 let speakSeq = 0;
+let clipEl = null;
+let clipSeq = 0;
 function pickHeVoice(){
   try{
     const vs = window.speechSynthesis.getVoices();
@@ -456,7 +463,7 @@ function showSpeakFail(btn){
   btn.setAttribute("aria-label", "אין קול בעברית במכשיר הזה");
   setTimeout(()=>{ btn.textContent = old; btn.removeAttribute("data-novoice"); }, 2500);
 }
-function speakText(text, btn){
+function speakFallback(text, btn){
   try{
     if(!("speechSynthesis" in window)){ showSpeakFail(btn); return; }
     const synth = window.speechSynthesis;
@@ -493,6 +500,41 @@ function speakText(text, btn){
     if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(start, 150); }
     else start();
   }catch(e){ showSpeakFail(btn); }
+}
+// מנגן את הקליפ המוקלט של השאלה; אם הקובץ נכשל — נופל לדיבור החי
+function playClip(tid, qi, text, btn){
+  const seq = ++clipSeq;
+  if(clipEl){ try{ clipEl.pause(); }catch(e){} clipEl = null; }
+  const key = tid + "-" + qi;
+  const uri = (typeof AUDIO !== "undefined" && AUDIO) ? AUDIO[key] : null;
+  if(!uri){ speakFallback(text, btn); return; }
+  let a;
+  try{ a = new Audio(uri); }
+  catch(e){ speakFallback(text, btn); return; }
+  clipEl = a;
+  let settled = false;
+  const fallback = ()=>{
+    if(settled || seq !== clipSeq) return;
+    settled = true;
+    try{ a.pause(); }catch(e){}
+    if(clipEl === a) clipEl = null;
+    speakFallback(text, btn);
+  };
+  a.onplaying = ()=>{
+    settled = true;
+    if(btn) btn.dataset.spoken = "1";
+  };
+  a.onerror = fallback;
+  let p = null;
+  try{ p = a.play(); }catch(e){ fallback(); return; }
+  if(p && p.then){
+    p.then(()=>{ if(btn) btn.dataset.spoken = "1"; }).catch(fallback);
+  }
+  // כלב שמירה: אם הקובץ לא התחיל לנגן תוך 2 שניות, עוברים לגיבוי
+  setTimeout(()=>{
+    if(settled || seq !== clipSeq) return;
+    if(a.paused) fallback();
+  }, 2000);
 }
 
 // ---------- ניווט בין מסכים ----------
@@ -581,7 +623,7 @@ function speakFor(tid, qi, btn){
     text = qa[0];
     if(meta && meta.big) text += " " + meta.big;
   }
-  speakText(text, btn);
+  playClip(tid, qi, text, btn);
 }
 function renderTopic(tid, keepScroll){
   currentTopic = tid;
