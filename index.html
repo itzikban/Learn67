@@ -237,6 +237,7 @@ body.np-open #app{padding-bottom:300px}
       <span class="streak" id="streakPill">🔥 <bdi id="streakNum">0</bdi> ימים ברצף</span>
     </div>
     <button class="btn ghost small" id="switchChild" style="margin:0 0 10px">🔄 החלפת תלמיד/ה</button>
+    <button class="btn ghost small" id="goKitaAlef" style="margin:0 0 10px">🎒 הכנה לכיתה א׳</button>
     <div style="margin-bottom:10px"><span class="badge purple" style="font-size:14px">🎒 ג׳1 — הכיתה מס׳ אחת 💪</span></div>
 
     <h2>📅 לוח מבחנים כיתתי</h2>
@@ -1178,6 +1179,7 @@ $("setupGo").addEventListener("click", ()=>{
 });
 
 $("switchChild").addEventListener("click", renderSetup);
+$("goKitaAlef").addEventListener("click", ()=>{ location.href = "kita-alef/"; });
 // ---------- מסך בית ----------
 function mathProgress(testId){
   let ans=0, tot=0;

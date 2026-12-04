@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#58cc02">
+<title>הכנה לכיתה א׳ 🎒 — תרגול לילדי הגן</title>
+<!-- גופן Heebo אופציונלי: האפליקציה עובדת גם אופליין עם גופני מערכת -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#58cc02; --green-dark:#46a302; --green-soft:#e7f9d4;
+  --blue:#1cb0f6;  --blue-dark:#1899d6;  --blue-soft:#ddf4ff;
+  --red:#ff5c5c;   --red-dark:#d33131;   --red-soft:#ffe3e3;
+  --yellow:#ffc800;--yellow-dark:#d9a400;--yellow-soft:#fff3c4;
+  --purple:#a560e8;--purple-soft:#f1e4ff;
+  --ink:#3c3c3c; --muted:#7a7a7a; --line:#e7e7e7;
+  --bg:#f4f6f8; --card:#ffffff;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Heebo",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Hebrew","Helvetica Neue",Arial,sans-serif;
+  line-height:1.65}
+#app{max-width:660px;margin:0 auto;min-height:100vh;padding:18px 16px 70px}
+.view{display:none}
+.view.active{display:block;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* כפתורים שמנמנים בסגנון דואולינגו */
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;
+  font-weight:800;font-size:17px;color:#fff;background:var(--green);
+  border-radius:16px;padding:14px 16px;margin:10px 0;
+  box-shadow:0 4px 0 var(--green-dark);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-dark)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-dark)}
+.btn.blue:active{box-shadow:0 1px 0 var(--blue-dark)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-dark)}
+.btn.red:active{box-shadow:0 1px 0 var(--red-dark)}
+.btn.yellow{background:var(--yellow);box-shadow:0 4px 0 var(--yellow-dark);color:#5b4a00}
+.btn.yellow:active{box-shadow:0 1px 0 var(--yellow-dark)}
+.btn.ghost{background:#fff;color:var(--blue);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.small{font-size:14px;padding:9px 12px;border-radius:12px;width:auto;display:inline-block;margin:4px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.99)}
+h1{font-size:26px;margin:6px 0 10px;font-weight:800}
+h2{font-size:20px;margin:18px 0 8px;font-weight:800}
+h3{font-size:17px;margin:12px 0 6px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+
+/* מד התקדמות */
+.pbar{height:14px;background:#ececec;border-radius:9px;overflow:hidden;margin:8px 0}
+.pbar>i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .35s}
+
+/* תגיות */
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;
+  padding:3px 12px;margin:2px;background:var(--blue-soft);color:#0b6fa4}
+.badge.green{background:var(--green-soft);color:#3f7a00}
+.badge.yellow{background:var(--yellow-soft);color:#8a6d00}
+.badge.purple{background:var(--purple-soft);color:#6d3bb5}
+
+/* שאלות */
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:14px 16px;margin:12px 0}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qnum{flex:0 0 34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;
+  font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.qnum.done{background:var(--green)}
+.qnum.review{background:var(--yellow);color:#5b4a00}
+.qtext{font-size:16.5px;padding-top:4px;flex:1}
+.qstatus{margin-top:10px}
+
+/* אות / תמונה גדולה מעל השאלה */
+.bigletter{font-size:76px;font-weight:800;text-align:center;line-height:1.15;color:var(--blue-dark);margin:4px 0 2px}
+.bigpic{font-size:46px;text-align:center;line-height:1.5;margin:4px 0 2px;word-spacing:6px}
+.bigpic.small{font-size:34px}
+
+/* כפתור הקראה */
+.speakbtn{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);
+  background:#fff;font-size:22px;cursor:pointer;font-family:inherit;line-height:1}
+.speakbtn:active{background:var(--blue-soft)}
+
+/* שדות */
+input[type=text]{font-family:inherit;font-size:17px;border:2px solid var(--line);
+  border-radius:14px;padding:12px 14px;width:100%;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--blue)}
+.field{margin:10px 0}
+label.fl{display:block;font-weight:700;margin-bottom:4px}
+
+/* אזור הורים — נקי ורציני */
+#view-parents{--p-ink:#2b2b2b}
+#view-parents .card{border-color:#d8d8d8}
+#view-parents h2{color:#1f1f1f}
+#view-parents ol{margin:6px 0;padding-right:22px}
+#view-parents li{margin:5px 0}
+.tips{background:#f6f8fb;border:1px solid #dfe5ec;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+details.pcoll>summary{cursor:pointer;font-weight:700;font-size:1.05em;padding:4px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.pcoll>summary::-webkit-details-marker{display:none}
+details.pcoll>summary::marker{content:""}
+details.pcoll .chev{color:#8a8f98;font-size:.85em;transition:transform .15s}
+details.pcoll[open] .chev{transform:rotate(180deg)}
+.tips b{color:#1f1f1f}
+
+/* הנקודה החבויה */
+#secret-dot{width:48px;height:48px;margin:26px auto 0;border-radius:50%;position:relative;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#secret-dot::after{content:"";position:absolute;top:50%;left:50%;width:10px;height:10px;
+  transform:translate(-50%,-50%);border-radius:50%;background:#dcdcdc;opacity:.55}
+
+/* עמוד פתיחה */
+.hero{text-align:center;padding:34px 8px}
+.hero .logo{font-size:64px}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#fff;
+  border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.backbtn{border:2px solid var(--line);background:#fff;border-radius:12px;
+  font-family:inherit;font-weight:800;font-size:15px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.center{text-align:center}
+
+/* בדיקת תשובות באפליקציה */
+.answrap{margin-top:10px}
+.optrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.cmpbtn{min-width:64px;font-size:22px;font-weight:800;border:2px solid var(--line);
+  background:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.cmpbtn.sel{background:var(--blue);border-color:var(--blue-dark);color:#fff}
+.cmpbtn.big{font-size:30px;min-width:78px}
+.fb{margin-top:8px}
+.fb-msg{background:var(--yellow-soft);border-radius:12px;padding:10px 14px;font-weight:700}
+.fb-try{background:#f4f6f8;border-radius:12px;padding:10px 14px;font-weight:700}
+.fb-ok{background:var(--green-soft);border-radius:12px;padding:10px 14px;font-weight:700;color:#2f6b00}
+.fb-ask{background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-weight:700}
+.hintbox{background:#fffbe8;border:2px dashed var(--yellow-dark);border-radius:12px;
+  padding:10px 14px;margin:8px 0}
+.pqrow{border-top:1px solid var(--line);padding:10px 0}
+.topicico{font-size:36px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- מסך פתיחה: שם הילד/ה -->
+  <section id="view-setup" class="view">
+    <div class="hero">
+      <div class="logo">🎒</div>
+      <h1>הכנה לכיתה א׳ 🌈</h1>
+      <p class="muted">תרגול קצר וכיפי לילדי הגן — אותיות, צלילים, מספרים וחשבון, הכל עם תמונות והקראה בקול.</p>
+      <div class="card" style="text-align:right">
+        <div id="childList" style="margin-bottom:6px"></div>
+        <div class="field">
+          <label class="fl" for="childName">איך קוראים לילד/ה?</label>
+          <input type="text" id="childName" maxlength="20" placeholder="למשל: נועם" autocomplete="off">
+        </div>
+        <button class="btn" id="setupGo">מתחילים! 🚀</button>
+      </div>
+      <div class="card" style="text-align:right;margin-top:10px">
+        <b>🔒 הפרטיות שלכם קודם</b>
+        <p class="muted" style="margin:6px 0 0">כל ההתקדמות והרצפים נשמרים <b>רק על המכשיר הזה</b> — בלי הרשמה ובלי סיסמאות.</p>
+      </div>
+      <p style="margin-top:18px"><a href="../" style="color:var(--blue);font-weight:700">→ לאפליקציה של כיתה ג׳</a></p>
+    </div>
+  </section>
+
+  <!-- מסך בית -->
+  <section id="view-home" class="view">
+    <div class="topbar" style="justify-content:space-between">
+      <h1 id="homeHello" style="margin:0">היי! 👋</h1>
+      <span class="streak" id="streakPill">🔥 <bdi id="streakNum">0</bdi> ימים ברצף</span>
+    </div>
+    <button class="btn ghost small" id="switchChild" style="margin:0 0 10px">🔄 החלפת ילד/ה</button>
+    <div style="margin-bottom:10px"><span class="badge purple" style="font-size:14px">🎒 הכנה לכיתה א׳ — משחקים ולומדים 🌈</span></div>
+
+    <h2>🎯 מה נתרגל היום?</h2>
+    <div id="homeTopics"></div>
+
+    <p style="margin-top:18px"><a href="../" style="color:var(--blue);font-weight:700">→ לאפליקציה של כיתה ג׳</a></p>
+    <div id="secret-dot" aria-hidden="true"></div>
+  </section>
+
+  <!-- נושא -->
+  <section id="view-topic" class="view">
+    <div class="topbar"><button class="backbtn" data-back="home">→ חזרה</button><h1 id="topicTitle" style="margin:0"></h1></div>
+    <p class="muted" id="topicSub"></p>
+    <div class="card"><b id="topicProgLabel"></b><div class="pbar"><i id="topicProgBar" style="width:0%"></i></div></div>
+    <div id="topicBody"></div>
+  </section>
+
+  <!-- אזור הורים (חבוי) -->
+  <section id="view-parents" class="view">
+    <div class="topbar"><button class="backbtn" data-back="home">→ חזרה</button><h1 style="margin:0">אזור הורים</h1></div>
+    <p class="muted">דפי תשובות וטיפים להורים בלבד.</p>
+    <div id="parentsBody"></div>
+    <div class="card">
+      <h3>איפוס נתונים</h3>
+      <p class="muted">מוחק את שם הילד/ה, ההתקדמות והרצף מהמכשיר הזה.</p>
+      <button class="btn red small" id="resetData">איפוס כל הנתונים</button>
+    </div>
+  </section>
+
+</div>
+<script>
+"use strict";
+/* ============================================================
+   הוראות לאג׳נט — חוזה נתוני השאלות/תשובות (לקרוא לפני כל עריכה!)
+   1. מקור האמת היחיד: המערך TOPICS למטה. אין קובץ תשובות נפרד.
+   2. מבנה נושא: {id, title, subtitle, icon, help:[4 טיפים להורים],
+      questions:[[טקסט_שאלה, טקסט_תשובה], ...]}
+   3. כל שאלה = זוג [שאלה, תשובה]. בהוספת שאלה — חובה למלא גם תשובה.
+      אסור להשאיר תשובה ריקה!
+   4. כל שאלה ממופה ב־CHECK עם type choice בלבד:
+      {type:"choice", options:[3 אפשרויות], answer:<אינדקס>,
+       hint:"<רמז שמנחה בלי לגלות את התשובה>",
+       big:"<אות/ספרה גדולה להצגה>" | pic:"<אימוג׳י להצגה>"}
+      האפשרויות מעורבבות אוטומטית לפי מפתח השאלה, אז התשובה הנכונה
+      לא יושבת תמיד באותו מקום.
+   5. כלל ברזל: רמז, תווית או דוגמה אסורים לגלות את התשובה.
+      רמזים כאן הם הנחיות תהליך בלבד (למשל: ספרו לאט, השוו צורות).
+   6. הילדים עוד לא קוראים: כל שאלה מושמעת בקול דרך כפתור ההקראה,
+      והתשובות הן תמונות/אותיות/ספרות — לא טקסט לקריאה.
+   7. עברית RTL; מספרים בספרות. אימוג׳י משמשים כתמונות (אין תמונות חיצוניות).
+   ============================================================ */
+const TOPICS = [
+{"id":1,"title":"אותיות","subtitle":"מזהים אותיות בעברית","icon":"🔤","help":["מזהים לפי צורה, לא לפי שם: שואלים איך האות נראית, ולא רק איך קוראים לה.","טעות נפוצה: ו מול ז, ה מול ח — משווים אותן זו לצד זו ומחפשים מה שונה.","אם הילד מתבלבל, חוזרים לאותיות שהוא כבר מכיר ובונים מהן החוצה.","תרגול קצר כל יום עובד יותר טוב ממפגש ארוך אחד."],"questions":[
+["איזו אות זאת?","א"],
+["איזו אות זאת?","ב"],
+["איזו אות זאת?","ג"],
+["איזו אות זאת?","ד"],
+["איזו אות זאת?","ה"],
+["איזו אות זאת?","ו"],
+["איזו אות זאת?","ז"],
+["איזו אות זאת?","ח"],
+["איזו אות זאת?","ט"],
+["איזו אות זאת?","י"]
+]},
+{"id":2,"title":"צלילים","subtitle":"באיזו אות מתחילה המילה?","icon":"👂","help":["אומרים את המילה לאט ומקשיבים לצליל הראשון — לא מנחשים מהתמונה.","אם הילד תקוע, אומרים את המילה עם הפסקה אחרי הצליל הראשון: כּ...לב.","טעות נפוצה: ס מול ש, א מול ע — הצלילים קרובים, שומעים אותם שוב ושוב.","משחק טוב: מצביעים על חפצים בבית ושואלים באיזו אות כל אחד מתחיל."],"questions":[
+["באיזו אות מתחילה המילה כלב?","כ"],
+["באיזו אות מתחילה המילה חתול?","ח"],
+["באיזו אות מתחילה המילה בית?","ב"],
+["באיזו אות מתחילה המילה דג?","ד"],
+["באיזו אות מתחילה המילה אריה?","א"],
+["באיזו אות מתחילה המילה תפוח?","ת"],
+["באיזו אות מתחילה המילה שמש?","ש"],
+["באיזו אות מתחילה המילה גמל?","ג"],
+["באיזו אות מתחילה המילה ספר?","ס"],
+["באיזו אות מתחילה המילה עץ?","ע"]
+]},
+{"id":3,"title":"מספרים","subtitle":"סופרים עד 10","icon":"🔢","help":["סופרים לאט, אחד אחד, ומצביעים על כל תמונה — לא סופרים מהראש.","במעבר מספירה לספרה: קודם סופרים את התמונות, ורק אז מחפשים את הספרה.","טעות נפוצה: לספור מהר מדי ולדלג על תמונה — חוזרים וסופרים שוב בקול.","משחק טוב: סופרים חפצים בבית — כפות, גרביים, צעצועים."],"questions":[
+["כמה תפוחים יש כאן?","3"],
+["כמה כוכבים יש כאן?","2"],
+["כמה כלבים יש כאן?","5"],
+["כמה תותים יש כאן?","4"],
+["כמה פרחים יש כאן?","1"],
+["איזו ספרה זאת? לחצו על כמות הדבורים המתאימה","7 דבורים"],
+["איזו ספרה זאת? לחצו על כמות הענבים המתאימה","9 ענבים"],
+["כמה פרפרים יש כאן?","6"],
+["איזו ספרה זאת? לחצו על כמות הבלונים המתאימה","10 בלונים"],
+["כמה עוגיות יש כאן?","8"]
+]},
+{"id":4,"title":"חשבון","subtitle":"מחברים עד 10","icon":"➕","help":["סופרים את כל התמונות ביחד — לא מחשבים בראש, סופרים.","בחיבור של שתי קבוצות: סופרים קודם את הקבוצה הראשונה, ממשיכים לספור מהמספר הזה.","טעות נפוצה: לספור רק קבוצה אחת — מזכירים שיש שתי קבוצות לחבר.","אם קשה, סופרים על האצבעות: פותחים אצבע לכל תמונה."],"questions":[
+["שני תפוחים ועוד תפוח אחד — כמה ביחד?","3"],
+["שלושה כוכבים ועוד שני כוכבים — כמה ביחד?","5"],
+["תות אחד ועוד ארבעה תותים — כמה ביחד?","5"],
+["שני כלבים ועוד שני כלבים — כמה ביחד?","4"],
+["שלושה פרחים ועוד שלושה פרחים — כמה ביחד?","6"],
+["ארבע עוגיות ועוד שלוש עוגיות — כמה ביחד?","7"],
+["חמש דבורים ועוד שתי דבורים — כמה ביחד?","7"],
+["עוגייה אחת ועוד עוגייה אחת — כמה ביחד?","2"],
+["ארבעה בלונים ועוד ארבעה בלונים — כמה ביחד?","8"],
+["חמישה פרפרים ועוד חמישה פרפרים — כמה ביחד?","10"]
+]},
+{"id":5,"title":"הבנת הוראות","subtitle":"מקשיבים ועושים מה שאומרים","icon":"🎯","help":["קוראים את ההוראה עד הסוף לפני שמחפשים — לא קופצים על התשובה הראשונה.","ב״הכי גדול״ ו״הכי קטן״: משווים את כל האפשרויות זו לזו, לא מסתכלים רק על אחת.","ב״ראשון״ ו״אחרון״: סופרים מההתחלה — ראשון זה הראשון בשורה.","אם הילד טועה, חוזרים על ההוראה בקול ושואלים: מה ביקשו ממך לעשות?"],"questions":[
+["לחצו על החיה הכי גדולה","🐘"],
+["לחצו על הצבע האדום","🔴"],
+["לחצו על הפרי","🍎"],
+["לחצו על החיה שעפה","🐦"],
+["לחצו על החיה הכי קטנה","🐭"],
+["לחצו על מה שאוכלים","🍕"],
+["לחצו על מה שנוסע","🚗"],
+["לחצו על הצבע הכחול","🔵"],
+["איזו תמונה ראשונה?","🍎"],
+["איזו תמונה אחרונה?","🍇"]
+]},
+];
+const CHECK = {
+"1-0":{"type":"choice","options":["א","ב","ת"],"answer":0,"hint":"הסתכלו טוב על הצורה של האות הגדולה, והשוו אותה לכל אפשרות","big":"א"},
+"1-1":{"type":"choice","options":["ב","כ","ד"],"answer":0,"hint":"איזו אפשרות נראית בדיוק כמו האות הגדולה למעלה?","big":"ב"},
+"1-2":{"type":"choice","options":["ג","ח","נ"],"answer":0,"hint":"חפשו את האות שזהה לגמרי לאות הגדולה","big":"ג"},
+"1-3":{"type":"choice","options":["ד","ר","ה"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה למעלה","big":"ד"},
+"1-4":{"type":"choice","options":["ה","ח","ת"],"answer":0,"hint":"איזו אפשרות נראית בדיוק כמו האות הגדולה למעלה?","big":"ה"},
+"1-5":{"type":"choice","options":["ו","ז","ן"],"answer":0,"hint":"הסתכלו טוב על הצורה של האות הגדולה, והשוו אותה לכל אפשרות","big":"ו"},
+"1-6":{"type":"choice","options":["ז","ו","ח"],"answer":0,"hint":"חפשו את האות שזהה לגמרי לאות הגדולה","big":"ז"},
+"1-7":{"type":"choice","options":["ח","ה","ת"],"answer":0,"hint":"השוו את הצורה של כל אפשרות לאות הגדולה למעלה","big":"ח"},
+"1-8":{"type":"choice","options":["ט","כ","מ"],"answer":0,"hint":"איזו אפשרות נראית בדיוק כמו האות הגדולה למעלה?","big":"ט"},
+"1-9":{"type":"choice","options":["י","ו","ן"],"answer":0,"hint":"הסתכלו טוב על הצורה של האות הגדולה, והשוו אותה לכל אפשרות","big":"י"},
+"2-0":{"type":"choice","options":["כ","ג","ד"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"🐶"},
+"2-1":{"type":"choice","options":["ח","כ","ת"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🐱"},
+"2-2":{"type":"choice","options":["ב","פ","מ"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"🏠"},
+"2-3":{"type":"choice","options":["ד","ג","ר"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🐟"},
+"2-4":{"type":"choice","options":["א","ע","ה"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"🦁"},
+"2-5":{"type":"choice","options":["ת","ט","פ"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🍎"},
+"2-6":{"type":"choice","options":["ש","ס","צ"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"☀️"},
+"2-7":{"type":"choice","options":["ג","כ","ד"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🐫"},
+"2-8":{"type":"choice","options":["ס","ש","צ"],"answer":0,"hint":"אמרו את המילה לאט לאט, והקשיבו לצליל הראשון שלה","pic":"📖"},
+"2-9":{"type":"choice","options":["ע","א","ח"],"answer":0,"hint":"איזה צליל שומעים ממש בהתחלה של המילה?","pic":"🌳"},
+"3-0":{"type":"choice","options":["2","3","4"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל תפוח","pic":"🍎🍎🍎"},
+"3-1":{"type":"choice","options":["1","2","3"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל כוכב","pic":"⭐⭐"},
+"3-2":{"type":"choice","options":["4","5","6"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל כלב","pic":"🐶🐶🐶🐶🐶"},
+"3-3":{"type":"choice","options":["3","4","5"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל תות","pic":"🍓🍓🍓🍓"},
+"3-4":{"type":"choice","options":["1","2","3"],"answer":0,"hint":"כמה פרחים רואים בתמונה? ספרו בקול","pic":"🌸"},
+"3-5":{"type":"choice","options":["🐝🐝🐝🐝🐝🐝","🐝🐝🐝🐝🐝🐝🐝","🐝🐝🐝🐝🐝🐝🐝🐝"],"answer":1,"hint":"ספרו את הדבורים בכל אפשרות, ומצאו את הקבוצה עם 7","big":"7"},
+"3-6":{"type":"choice","options":["🍇🍇🍇🍇🍇🍇🍇🍇","🍇🍇🍇🍇🍇🍇🍇🍇🍇","🍇🍇🍇🍇🍇🍇🍇🍇🍇🍇"],"answer":1,"hint":"ספרו את הענבים בכל אפשרות, ומצאו את הקבוצה עם 9","big":"9"},
+"3-7":{"type":"choice","options":["5","6","7"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל פרפר","pic":"🦋🦋🦋🦋🦋🦋"},
+"3-8":{"type":"choice","options":["🎈🎈🎈🎈🎈🎈🎈🎈🎈","🎈🎈🎈🎈🎈🎈🎈🎈🎈🎈","🎈🎈🎈🎈🎈🎈🎈🎈"],"answer":1,"hint":"ספרו את הבלונים בכל אפשרות, ומצאו את הקבוצה עם 10","big":"10"},
+"3-9":{"type":"choice","options":["7","8","9"],"answer":1,"hint":"ספרו לאט, אחד אחד, והצביעו על כל עוגייה","pic":"🍪🍪🍪🍪🍪🍪🍪🍪"},
+"4-0":{"type":"choice","options":["2","3","4"],"answer":1,"hint":"ספרו את כל התפוחים ביחד, אחד אחד","pic":"🍎🍎 + 🍎"},
+"4-1":{"type":"choice","options":["4","5","6"],"answer":1,"hint":"ספרו את כל הכוכבים ביחד, אחד אחד","pic":"⭐⭐⭐ + ⭐⭐"},
+"4-2":{"type":"choice","options":["4","5","6"],"answer":1,"hint":"ספרו את כל התותים ביחד, אחד אחד","pic":"🍓 + 🍓🍓🍓🍓"},
+"4-3":{"type":"choice","options":["3","4","5"],"answer":1,"hint":"ספרו את כל הכלבים ביחד, אחד אחד","pic":"🐶🐶 + 🐶🐶"},
+"4-4":{"type":"choice","options":["5","6","7"],"answer":1,"hint":"ספרו את כל הפרחים ביחד, אחד אחד","pic":"🌸🌸🌸 + 🌸🌸🌸"},
+"4-5":{"type":"choice","options":["6","7","8"],"answer":1,"hint":"ספרו את כל העוגיות ביחד, אחד אחד","pic":"🍪🍪🍪🍪 + 🍪🍪🍪"},
+"4-6":{"type":"choice","options":["6","7","8"],"answer":1,"hint":"ספרו את כל הדבורים ביחד, אחד אחד","pic":"🐝🐝🐝🐝🐝 + 🐝🐝"},
+"4-7":{"type":"choice","options":["1","2","3"],"answer":1,"hint":"כמה עוגיות יש בסך הכול? ספרו בקול","pic":"🍪 + 🍪"},
+"4-8":{"type":"choice","options":["7","8","9"],"answer":1,"hint":"ספרו את כל הבלונים ביחד, אחד אחד","pic":"🎈🎈🎈🎈 + 🎈🎈🎈🎈"},
+"4-9":{"type":"choice","options":["9","10","11"],"answer":1,"hint":"ספרו את כל הפרפרים ביחד, אחד אחד","pic":"🦋🦋🦋🦋🦋 + 🦋🦋🦋🦋🦋"},
+"5-0":{"type":"choice","options":["🐘","🐶","🐭"],"answer":0,"hint":"השוו את שלוש החיות: איזו מהן הכי גדולה?"},
+"5-1":{"type":"choice","options":["🔴","🔵","🟢"],"answer":0,"hint":"איזה עיגול אדום? חפשו את הצבע האדום"},
+"5-2":{"type":"choice","options":["🍎","🚗","🐶"],"answer":0,"hint":"מה מהאפשרויות הוא משהו שאוכלים?"},
+"5-3":{"type":"choice","options":["🐦","🐶","🐱"],"answer":0,"hint":"איזו חיה יכולה לעוף בשמיים?"},
+"5-4":{"type":"choice","options":["🐘","🐶","🐭"],"answer":2,"hint":"השוו את שלוש החיות: איזו מהן הכי קטנה?"},
+"5-5":{"type":"choice","options":["🍕","⚽","🎈"],"answer":0,"hint":"מה מהאפשרויות הוא משהו שאוכלים?"},
+"5-6":{"type":"choice","options":["🚗","🐶","🍎"],"answer":0,"hint":"מה מהאפשרויות נוסע על הכביש?"},
+"5-7":{"type":"choice","options":["🟢","🔵","🔴"],"answer":1,"hint":"איזה עיגול כחול? חפשו את הצבע הכחול"},
+"5-8":{"type":"choice","options":["🍎","🍓","🍇"],"answer":0,"hint":"ספרו מההתחלה: איזו תמונה באה ראשונה?","pic":"🍎 🍓 🍇"},
+"5-9":{"type":"choice","options":["🍎","🍓","🍇"],"answer":2,"hint":"ספרו מההתחלה: איזו תמונה באה אחרונה?","pic":"🍎 🍓 🍇"},
+};
+const V = {};
+// בדיקת תקינות בטעינה: כל שאלה חייבת תשובה לא-ריקה (מתריע בקונסול אם חסר)
+TOPICS.forEach(t=>t.questions.forEach((qa,i)=>{
+  if(!qa[1] || !String(qa[1]).trim()) console.warn("[kita-alef] תשובה חסרה:", t.title, "שאלה "+(i+1));
+}));
+
+// ---------- אחסון מקומי: פרופיל לכל ילד/ה ----------
+const DB_KEY = "learn67-kita-alef-v1";
+function blankChild(){
+  return {progress:{}, streak:{count:0,lastDay:""}, ans:{}};
+}
+function blankStore(){ return {children:{}, current:""}; }
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw) return blankStore();
+    const d = JSON.parse(raw);
+    if(d.children) return d;
+    return blankStore();
+  }catch(e){ return blankStore(); }
+}
+function saveDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(store)); }catch(e){} }
+let store = loadStore();
+let db = store.current ? (store.children[store.current] || blankChild()) : null;
+function useChild(name){
+  if(!store.children[name]) store.children[name] = blankChild();
+  store.current = name;
+  db = store.children[name];
+  saveDB();
+}
+
+// ---------- עזרים ----------
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function touchStreak(){
+  const t = todayStr(), s = db.streak;
+  if(s.lastDay === t) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  s.count = (s.lastDay === ys) ? s.count+1 : 1;
+  s.lastDay = t;
+  saveDB();
+}
+// ערבוב דטרמיניסטי לפי מפתח השאלה — התשובה הנכונה לא יושבת תמיד באותו מקום
+function hashSeed(s){
+  let h = 2166136261;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function shuffleSeeded(arr, seed){
+  const a = arr.slice();
+  let s = seed;
+  const rnd = ()=>{ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(rnd() * (i+1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+// הקראה בקול (he-IL) — הילדים עוד לא קוראים
+function speakText(text, btn){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "he-IL";
+    window.speechSynthesis.speak(u);
+    if(btn) btn.dataset.spoken = "1";
+  }catch(e){}
+}
+
+// ---------- ניווט בין מסכים ----------
+let currentTopic = null;
+function show(id, keepScroll){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-"+id).classList.add("active");
+  if(!keepScroll) window.scrollTo(0,0);
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-back]");
+  if(!b) return;
+  if(b.getAttribute("data-back")==="home") renderHome();
+});
+
+// ---------- מסך פתיחה: בחירת ילד/ה ----------
+function renderSetup(){
+  show("setup");
+  const list = $("childList");
+  list.innerHTML = "";
+  const names = Object.keys(store.children);
+  if(names.length){
+    const h = document.createElement("p");
+    h.className = "muted"; h.style.margin = "0 0 4px";
+    h.textContent = "בחרו ילד/ה:";
+    list.appendChild(h);
+    names.forEach(n=>{
+      const b = document.createElement("button");
+      b.className = "btn ghost small";
+      b.style.cssText = "display:block;width:100%;margin:6px 0";
+      b.textContent = "🎒 " + n;
+      b.addEventListener("click", ()=>{ useChild(n); renderHome(); });
+      list.appendChild(b);
+    });
+    const h2 = document.createElement("p");
+    h2.className = "muted"; h2.style.margin = "10px 0 4px";
+    h2.textContent = "או הוסיפו ילד/ה חדש/ה:";
+    list.appendChild(h2);
+  }
+  $("childName").value = "";
+}
+$("setupGo").addEventListener("click", ()=>{
+  const v = $("childName").value.trim();
+  if(!v){ $("childName").focus(); return; }
+  useChild(v);
+  renderHome();
+});
+$("switchChild").addEventListener("click", renderSetup);
+
+// ---------- מסך בית ----------
+function renderHome(){
+  show("home");
+  $("homeHello").textContent = "היי " + store.current + "! 👋";
+  $("streakNum").textContent = db.streak.count;
+  const wrap = $("homeTopics");
+  wrap.innerHTML = "";
+  TOPICS.forEach(t=>{
+    let ans = 0;
+    t.questions.forEach((_,qi)=>{ if(db.progress[t.id+"-"+qi]) ans++; });
+    const pct = Math.round(ans / t.questions.length * 100);
+    const d = document.createElement("div");
+    d.className = "card tap";
+    d.innerHTML = '<div style="display:flex;gap:10px;align-items:center"><div class="topicico">'+t.icon+'</div>' +
+      '<div style="flex:1"><b style="font-size:17px">'+esc(t.title)+'</b>' +
+      '<div class="muted">'+esc(t.subtitle)+'</div>' +
+      '<div class="pbar"><i style="width:'+pct+'%"></i></div>' +
+      '<div class="muted">'+ans+' מתוך '+t.questions.length+' שאלות</div></div></div>';
+    d.addEventListener("click", ()=>renderTopic(t.id));
+    wrap.appendChild(d);
+  });
+}
+
+// ---------- נושא ----------
+const ATT = {};
+function getAns(key){
+  return ATT[key] || (ATT[key] = {n:0});
+}
+function speakFor(tid, qi, btn){
+  const qa = TOPICS.find(x=>x.id===tid).questions[qi];
+  const meta = CHECK[tid+"-"+qi];
+  let text = qa[0];
+  if(meta && meta.big) text += " " + meta.big;
+  speakText(text, btn);
+}
+function renderTopic(tid, keepScroll){
+  currentTopic = tid;
+  const t = TOPICS.find(x=>x.id===tid);
+  $("topicTitle").textContent = t.icon + " " + t.title;
+  $("topicSub").textContent = t.subtitle + " — לחצו על הרמקול 🔊 כדי לשמוע את השאלה בקול.";
+  const body = $("topicBody"); body.innerHTML = "";
+  t.questions.forEach((qa,qi)=>{
+    const key = tid+"-"+qi;
+    const st = db.progress[key];
+    const meta = CHECK[key];
+    const card = document.createElement("div");
+    card.className = "qcard";
+    const head = document.createElement("div");
+    head.className = "qhead";
+    const qn = document.createElement("div");
+    qn.className = "qnum" + (st==="correct" ? " done" : st==="review" ? " review" : "");
+    qn.textContent = qi+1;
+    const tx = document.createElement("div");
+    tx.className = "qtext";
+    tx.textContent = qa[0];
+    const spk = document.createElement("button");
+    spk.type = "button";
+    spk.className = "speakbtn";
+    spk.textContent = "🔊";
+    spk.setAttribute("aria-label", "הקראת השאלה");
+    spk.addEventListener("click", ()=>speakFor(tid, qi, spk));
+    head.appendChild(qn); head.appendChild(tx); head.appendChild(spk);
+    card.appendChild(head);
+    if(meta && meta.big){
+      const big = document.createElement("div");
+      big.className = "bigletter";
+      big.textContent = meta.big;
+      card.appendChild(big);
+    } else if(meta && meta.pic){
+      const pic = document.createElement("div");
+      pic.className = "bigpic" + (meta.pic.length > 12 ? " small" : "");
+      pic.textContent = meta.pic;
+      card.appendChild(pic);
+    }
+    renderAnsUI(card, t, qi, key, st);
+    body.appendChild(card);
+  });
+  updateTopicProg(t);
+  show("topic", keepScroll);
+}
+function updateTopicProg(t){
+  let ans = 0;
+  t.questions.forEach((_,qi)=>{ if(db.progress[t.id+"-"+qi]) ans++; });
+  const pct = Math.round(ans / t.questions.length * 100);
+  $("topicProgBar").style.width = pct+"%";
+  $("topicProgLabel").textContent = "התקדמות: "+ans+" מתוך "+t.questions.length+" שאלות ("+pct+"%)";
+}
+
+// ---------- בדיקת תשובות ----------
+function renderAnsUI(card, t, qi, key, st){
+  const meta = CHECK[key];
+  const wrap = document.createElement("div");
+  wrap.className = "answrap";
+  if(st){
+    const lab = document.createElement("span");
+    lab.className = "badge " + (st==="correct" ? "green" : st==="review" ? "yellow" : "");
+    lab.textContent = st==="correct" ? "נכון! 🎉" : "צריך חיזוק 💪";
+    wrap.appendChild(lab);
+    wrap.appendChild(document.createTextNode(" "));
+    const rs = document.createElement("button");
+    rs.className = "btn small ghost";
+    rs.textContent = "↺ לנסות מחדש";
+    rs.addEventListener("click", ()=>resetQuestion(t.id, qi));
+    wrap.appendChild(rs);
+  } else if(!meta){
+    const note = document.createElement("div");
+    note.className = "fb-msg";
+    note.textContent = "שאלה בלי בדיקה — ההורה מסמן באזור ההורים.";
+    wrap.appendChild(note);
+  } else {
+    const displayed = shuffleSeeded(meta.options, hashSeed(key));
+    const correctIdx = displayed.indexOf(meta.options[meta.answer]);
+    const row = document.createElement("div");
+    row.className = "optrow";
+    let sel = -1;
+    displayed.forEach((opt, i)=>{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cmpbtn choicebtn" + (opt.length > 3 ? " big" : "");
+      b.textContent = opt;
+      b.addEventListener("click", ()=>{
+        sel = i;
+        row.querySelectorAll(".cmpbtn").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel");
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    const fb = document.createElement("div");
+    fb.className = "fb";
+    fb.id = "fb-"+key;
+    wrap.appendChild(fb);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn small blue";
+    btn.textContent = "בדוק ✓";
+    btn.style.marginTop = "8px";
+    btn.addEventListener("click", ()=>{
+      if(sel < 0){ fb.innerHTML = '<div class="fb-msg">בחרו תשובה קודם 🙂</div>'; return; }
+      checkQuestion(t.id, qi, sel === correctIdx);
+    });
+    wrap.appendChild(btn);
+  }
+  card.appendChild(wrap);
+}
+function checkQuestion(tid, qi, ok){
+  const key = tid+"-"+qi;
+  const meta = CHECK[key];
+  const fb = $("fb-"+key);
+  const a = getAns(key);
+  if(ok){
+    a.n = 0;
+    db.progress[key] = "correct";
+    touchStreak(); saveDB();
+    fb.innerHTML = '<div class="fb-ok">נכון! 🎉 כל הכבוד!</div>';
+    setTimeout(()=>renderTopic(tid, true), 1100);
+  } else {
+    a.n++; saveDB();
+    if(a.n === 1){
+      fb.innerHTML = '<div class="fb-try">נסה שוב 🌱 — טעות קטנה, זה קורה לכולם</div>';
+    } else if(a.n === 2){
+      fb.innerHTML = '<div class="hintbox">💡 <b>רמז:</b> '+esc(meta.hint||"")+'</div><div class="fb-try">נסה שוב</div>';
+    } else {
+      db.progress[key] = "review";
+      touchStreak(); saveDB();
+      fb.innerHTML = '<div class="fb-ask">🙋 נראה שצריך עזרה — קרא להורה. השאלה סומנה ״צריך חיזוק״.</div>';
+      setTimeout(()=>renderTopic(tid, true), 1400);
+    }
+  }
+}
+function resetQuestion(tid, qi){
+  const key = tid+"-"+qi;
+  delete db.progress[key];
+  delete ATT[key];
+  saveDB(); renderTopic(tid, true);
+}
+
+// ---------- אזור הורים ----------
+function renderParents(){
+  show("parents");
+  const body = $("parentsBody"); body.innerHTML = "";
+  // תור חיזוק: שאלות שסומנו "צריך חיזוק"
+  const reviewKeys = Object.keys(db.progress).filter(k=>db.progress[k]==="review");
+  if(reviewKeys.length){
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = "<h3>📋 צריך חיזוק</h3><p class='muted'>שאלות שהילד/ה התקשה בהן — סמנו אחרי שתרגלתם יחד:</p>";
+    reviewKeys.forEach(key=>{
+      const parts = key.split("-"), tid = +parts[0], qi = +parts[1];
+      const t = TOPICS.find(x=>x.id===tid);
+      const row = document.createElement("div");
+      row.className = "pqrow";
+      const info = document.createElement("div");
+      info.innerHTML = "<b>"+esc(t.title)+" · שאלה "+(qi+1)+"</b><br><span class='muted'>"+esc(t.questions[qi][0])+"</span>" +
+        "<div style='color:#0a7a3d;font-weight:700'>✔ "+esc(t.questions[qi][1])+"</div>";
+      row.appendChild(info);
+      const br = document.createElement("div");
+      br.className = "btnrow"; br.style.marginTop = "6px";
+      const okB = document.createElement("button");
+      okB.className = "btn small";
+      okB.textContent = "✓ נכון עכשיו";
+      okB.addEventListener("click", ()=>{ db.progress[key] = "correct"; saveDB(); renderParents(); });
+      const noB = document.createElement("button");
+      noB.className = "btn small yellow";
+      noB.textContent = "נשאר לחיזוק 💪";
+      noB.addEventListener("click", ()=>{ delete db.progress[key]; saveDB(); renderParents(); });
+      br.appendChild(okB); br.appendChild(noB);
+      row.appendChild(br);
+      card.appendChild(row);
+    });
+    body.appendChild(card);
+  }
+  // דפי תשובות לפי נושא
+  TOPICS.forEach(tp=>{
+    const d = document.createElement("div");
+    d.className = "card";
+    let html = "<details class='pcoll'><summary><span>"+esc(tp.icon+" "+tp.title)+"</span><span class='chev'>▾</span></summary><div>";
+    html += "<div class='tips'><b>💡 איך לעזור בלי לפתור</b><ul style='margin:4px 0;padding-right:18px'>";
+    tp.help.forEach(h=>{ html += "<li>"+esc(h)+"</li>"; });
+    html += "</ul></div><ol>";
+    tp.questions.forEach((qa,qi)=>{
+      html += "<li style='margin-bottom:12px'><div>"+esc(qa[0])+"</div>" +
+        "<div style='color:#0a7a3d;font-weight:700;margin-top:2px'>✔ "+esc(qa[1])+"</div></li>";
+    });
+    html += "</ol></div></details>";
+    d.innerHTML = html;
+    body.appendChild(d);
+  });
+}
+$("resetData").addEventListener("click", ()=>{
+  if(confirm("למחוק את כל הנתונים של כל הילדים?")){
+    store = blankStore(); db = null; saveDB(); renderSetup();
+  }
+});
+// לחיצה ארוכה 600ms על הנקודה — בלי שום רמז חזותי
+(function(){
+  const dot = $("secret-dot");
+  let t = null;
+  function start(e){ if(t) return; e.preventDefault(); t=setTimeout(()=>{ t=null; renderParents(); },600); }
+  function cancel(){ clearTimeout(t); t=null; }
+  dot.addEventListener("pointerdown", start);
+  dot.addEventListener("pointerup", cancel);
+  dot.addEventListener("pointerleave", cancel);
+  dot.addEventListener("pointercancel", cancel);
+  dot.addEventListener("touchstart", start, {passive:false});
+  dot.addEventListener("touchend", cancel);
+  dot.addEventListener("touchcancel", cancel);
+  dot.addEventListener("contextmenu", e=>e.preventDefault());
+})();
+
+// ---------- אתחול ----------
+if(store.current && db){ renderHome(); } else renderSetup();
+</script>
+</body>
+</html>
