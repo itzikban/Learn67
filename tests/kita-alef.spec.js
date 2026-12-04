@@ -16,14 +16,14 @@ async function openTopic(page, index) {
   await expect(page.locator("#topicBody .qcard")).toHaveCount(10);
 }
 
-test("kita-alef home shows 5 topics", async ({ page }) => {
+test("kita-alef home shows 6 topics", async ({ page }) => {
   await registerKita(page);
-  await expect(page.locator("#homeTopics .card.tap")).toHaveCount(5);
+  await expect(page.locator("#homeTopics .card.tap")).toHaveCount(6);
 });
 
 test("every topic opens with 10 questions, choice buttons and a speak button", async ({ page }) => {
   await registerKita(page);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await openTopic(page, i);
     const cards = page.locator("#topicBody .qcard");
     for (let j = 0; j < 10; j++) {
@@ -38,8 +38,8 @@ test("every topic opens with 10 questions, choice buttons and a speak button", a
 
 test("correct choice marks the question correct", async ({ page }) => {
   await registerKita(page);
-  await openTopic(page, 0); // אותיות — שאלה 1: האות הגדולה היא א
-  const card = page.locator("#topicBody .qcard").first();
+  await openTopic(page, 0); // אותיות — שאלה 6: אותיות דומות, האות הגדולה היא ב
+  const card = page.locator("#topicBody .qcard").nth(5);
   const big = await card.locator(".bigletter").textContent();
   await card.locator(".choicebtn").filter({ hasText: new RegExp("^" + big.trim() + "$") }).first().click();
   await card.getByRole("button", { name: /בדוק/ }).click();
@@ -48,8 +48,8 @@ test("correct choice marks the question correct", async ({ page }) => {
 
 test("wrong choice twice shows a hint, third time marks needs-review", async ({ page }) => {
   await registerKita(page);
-  await openTopic(page, 0); // אותיות — שאלה 1: האות הגדולה היא א
-  const card = page.locator("#topicBody .qcard").first();
+  await openTopic(page, 0); // אותיות — שאלה 6: אותיות דומות, האות הגדולה היא ב
+  const card = page.locator("#topicBody .qcard").nth(5);
   const big = (await card.locator(".bigletter").textContent()).trim();
   const wrong = card.locator(".choicebtn").filter({ hasText: new RegExp("^(?!" + big + "$).+$") }).first();
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -66,6 +66,48 @@ test("speak button clicks without a page error", async ({ page }) => {
   await registerKita(page);
   await openTopic(page, 1); // צלילים
   const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
+  await btn.click();
+  await expect(btn).toHaveAttribute("data-spoken", "1");
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
+test("letters hear-and-pick: first questions have no big letter, speak button works", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await registerKita(page);
+  await openTopic(page, 0); // אותיות — 5 שאלות שמיעה, אחר כך 5 אותיות דומות
+  const cards = page.locator("#topicBody .qcard");
+  // שאלות השמיעה: אין אות גדולה, יש כפתור הקראה
+  await expect(cards.nth(0).locator(".bigletter")).toHaveCount(0);
+  await expect(cards.nth(4).locator(".bigletter")).toHaveCount(0);
+  // שאלות האותיות הדומות: יש אות גדולה
+  await expect(cards.nth(5).locator(".bigletter")).toHaveCount(1);
+  await expect(cards.nth(9).locator(".bigletter")).toHaveCount(1);
+  const btn = cards.nth(0).locator(".speakbtn");
+  await btn.click();
+  await expect(btn).toHaveAttribute("data-spoken", "1");
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
+test("nikud topic: 10 questions, hear-a-syllable, picture and pointed-letter types", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await registerKita(page);
+  await openTopic(page, 5); // ניקוד
+  const cards = page.locator("#topicBody .qcard");
+  await expect(cards).toHaveCount(10);
+  for (let j = 0; j < 10; j++) {
+    await expect(cards.nth(j).locator(".choicebtn")).toHaveCount(3);
+    await expect(cards.nth(j).locator(".speakbtn")).toBeVisible();
+  }
+  // שאלות שמיעת הברה: אין אות גדולה מוצגת
+  await expect(cards.nth(0).locator(".bigletter")).toHaveCount(0);
+  // שאלות הברה מנוקדת מוצגת: יש אות גדולה עם ניקוד
+  const big = await cards.nth(7).locator(".bigletter").textContent();
+  expect(big.trim().length).toBeGreaterThan(1); // אות + סימן ניקוד
+  const btn = cards.nth(0).locator(".speakbtn");
   await btn.click();
   await expect(btn).toHaveAttribute("data-spoken", "1");
   await page.waitForTimeout(300);
