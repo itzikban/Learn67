@@ -123,3 +123,68 @@ test("root home links to kita-alef and back", async ({ page }) => {
   await expect(page).toHaveURL(/kita-alef\//);
   await expect(page.locator("#view-setup.active")).toBeVisible();
 });
+
+// דמה ל־speechSynthesis: ב־Chromium ללא קולות אי אפשר לבדוק השמעה אמיתית,
+// לכן מחליפים את האובייקט לפני טעינת הדף ובודקים את הקריאות אליו.
+function stubSpeech(page, voices, working) {
+  return page.addInitScript(
+    ({ vs, ok }) => {
+      window.__ttsCalls = [];
+      window.__ttsVoices = vs;
+      const fake = {
+        _speaking: false, _pending: false, _paused: false,
+        get speaking() { return this._speaking; },
+        get pending() { return this._pending; },
+        get paused() { return this._paused; },
+        getVoices() { window.__ttsCalls.push({ call: "getVoices" }); return window.__ttsVoices; },
+        addEventListener() {},
+        cancel() { this._speaking = false; this._pending = false; window.__ttsCalls.push({ call: "cancel" }); },
+        resume() { this._paused = false; window.__ttsCalls.push({ call: "resume" }); },
+        speak(u) {
+          window.__ttsCalls.push({ call: "speak", text: u.text, lang: u.lang });
+          if (!ok) return; // דמה תקול: ההשמעה לא מתחילה לעולם
+          this._speaking = true;
+          setTimeout(() => { try { u.onstart && u.onstart(); } catch (e) {} }, 10);
+          setTimeout(() => { this._speaking = false; try { u.onend && u.onend(); } catch (e) {} }, 60);
+        },
+      };
+      Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
+    },
+    { vs: voices, ok: working }
+  );
+}
+
+test("speak button calls speechSynthesis with the say text and he-IL", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await stubSpeech(page, [{ name: "Carmit", lang: "he-IL" }], true);
+  await registerKita(page);
+  await openTopic(page, 0); // אותיות — שאלה 1: say הוא "אלף"
+  const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
+  await btn.click();
+  await page.waitForTimeout(300);
+  const calls = await page.evaluate(() => window.__ttsCalls);
+  const speakCalls = calls.filter((c) => c.call === "speak");
+  expect(speakCalls).toHaveLength(1);
+  expect(speakCalls[0].text).toBe("אלף");
+  expect(speakCalls[0].lang).toBe("he-IL");
+  expect(calls.some((c) => c.call === "getVoices")).toBe(true);
+  await expect(btn).toHaveAttribute("data-spoken", "1");
+  await page.waitForTimeout(1800);
+  await expect(btn).toHaveText("🔊"); // ההשמעה הצליחה — לא מוצג 🔇
+  expect(errors).toEqual([]);
+});
+
+test("speak button shows a mute state when no voice can speak", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await stubSpeech(page, [], false); // אין קולות, וההשמעה לא מתחילה
+  await registerKita(page);
+  await openTopic(page, 0);
+  const btn = page.locator("#topicBody .qcard").first().locator(".speakbtn");
+  await btn.click();
+  await page.waitForTimeout(2000);
+  await expect(btn).toHaveText("🔇");
+  await expect(btn).toHaveAttribute("aria-label", "אין קול בעברית במכשיר הזה");
+  expect(errors).toEqual([]);
+});

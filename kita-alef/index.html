@@ -430,15 +430,69 @@ function shuffleSeeded(arr, seed){
   return a;
 }
 // הקראה בקול (he-IL) — הילדים עוד לא קוראים
+// רשימת הקולות נטענת אסינכרונית, לכן טוענים אותה מראש ומאזינים לשינוי.
+// בלי קול עברית זמין ההשמעה נכשלת בשקט — לכן בוחרים קול he-IL כשיש,
+// ונופלים לקול ברירת המחדל כשהוא חסר.
+let heVoice = null;
+let speakSeq = 0;
+function pickHeVoice(){
+  try{
+    const vs = window.speechSynthesis.getVoices();
+    if(!vs || !vs.length) return null;
+    return vs.find(v=>v.lang && v.lang.toLowerCase().indexOf("he")===0) || null;
+  }catch(e){ return null; }
+}
+function loadVoices(){ if(!heVoice) heVoice = pickHeVoice(); }
+if("speechSynthesis" in window){
+  loadVoices();
+  try{ window.speechSynthesis.addEventListener("voiceschanged", loadVoices); }catch(e){}
+}
+// מצב כנה כשאי אפשר להשמיע: הרמקול הופך ל־🔇 לרגע במקום לשתוק סתם
+function showSpeakFail(btn){
+  if(!btn || btn.dataset.novoice) return;
+  btn.dataset.novoice = "1";
+  const old = btn.textContent;
+  btn.textContent = "🔇";
+  btn.setAttribute("aria-label", "אין קול בעברית במכשיר הזה");
+  setTimeout(()=>{ btn.textContent = old; btn.removeAttribute("data-novoice"); }, 2500);
+}
 function speakText(text, btn){
   try{
-    if(!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    if(!("speechSynthesis" in window)){ showSpeakFail(btn); return; }
+    const synth = window.speechSynthesis;
+    if(!heVoice) heVoice = pickHeVoice();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "he-IL";
-    window.speechSynthesis.speak(u);
-    if(btn) btn.dataset.spoken = "1";
-  }catch(e){}
+    if(heVoice){ try{ u.voice = heVoice; }catch(e){} }
+    const seq = ++speakSeq;
+    let started = false;
+    let done = false;
+    u.onstart = ()=>{ started = true; };
+    u.onend = ()=>{ done = true; };
+    u.onerror = (ev)=>{
+      if(done) return;
+      // ביטול של השמעה קודמת אינו כשלון — רק שגיאה אמיתית מציגה 🔇
+      if(ev && ev.error && ev.error !== "canceled" && ev.error !== "interrupted") showSpeakFail(btn);
+    };
+    const start = ()=>{
+      try{
+        // iOS: מסנתז מושהה שותק עד resume, לפני ההשמעה ואחריה
+        if(synth.paused) synth.resume();
+        synth.speak(u);
+        if(synth.paused) synth.resume();
+        if(btn) btn.dataset.spoken = "1";
+      }catch(e){ showSpeakFail(btn); return; }
+      // כלב שמירה: אם ההשמעה לא התחילה כלל תוך 1.5 שניות היא מתה בשקט
+      setTimeout(()=>{
+        if(seq !== speakSeq) return;
+        if(!started && !done && !synth.speaking && !synth.pending) showSpeakFail(btn);
+      }, 1500);
+    };
+    // iOS: cancel ואז speak באותה משימה גורם להשמעה להיבלע — לכן מבטלים
+    // רק כשמשהו באמת מושמע, ומדברים אחרי השהיה קצרה.
+    if(synth.speaking || synth.pending){ synth.cancel(); setTimeout(start, 150); }
+    else start();
+  }catch(e){ showSpeakFail(btn); }
 }
 
 // ---------- ניווט בין מסכים ----------
