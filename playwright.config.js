@@ -2,7 +2,7 @@
 // Serves the repo root (index.html lives there) on :8080.
 module.exports = {
   testDir: "./tests",
-  testMatch: "smoke.spec.js",
+  testMatch: ["smoke.spec.js", "kita-alef.spec.js"],
   timeout: 30000,
   use: { baseURL: "http://localhost:8080", headless: true },
   webServer: {

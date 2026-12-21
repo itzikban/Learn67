@@ -137,6 +137,47 @@ test("financial education test (t10) opens with 4 topics of 10 questions each", 
   }
 });
 
+// ---------- מילים נרדפות (t11, תרגול 17.12.2026) ----------
+test("synonyms practice (t11) opens with 3 topics (28/20/12 questions)", async ({ page }) => {
+  await register(page);
+  await openTestCard(page, 7); // ממוין לפי תאריך: t11 (17.12) הוא הכרטיס השמיני, אחרי t6 (13.12)
+  await expect(page.locator("#subjectBody .card.tap")).toHaveCount(3);
+  const counts = [28, 20, 12];
+  for (let i = 0; i < 3; i++) {
+    await page.locator("#subjectBody .card.tap").nth(i).click();
+    await expect(page.locator("#view-topic.active")).toBeVisible();
+    await expect(page.locator("#topicBody .qcard")).toHaveCount(counts[i]);
+    const cards = page.locator("#topicBody .qcard");
+    for (let j = 0; j < counts[i]; j++) {
+      await expect(cards.nth(j).locator(".ansfield, .cmpbtn, .parentonly-note").first()).toBeVisible();
+    }
+    await page.locator('#view-topic [data-back="subject"]').click();
+    await expect(page.locator("#view-subject.active")).toBeVisible();
+  }
+});
+
+test("synonyms typing answer marks correct", async ({ page }) => {
+  await register(page);
+  await openTestCard(page, 7);
+  await page.locator("#subjectBody .card.tap").nth(0).click(); // מהלוח — שאלה 1: אויב
+  await expect(page.locator("#view-topic.active")).toBeVisible();
+  const card = page.locator("#topicBody .qcard").first();
+  await card.locator(".textfield").fill("צר");
+  await card.getByRole("button", { name: /בדוק/ }).click();
+  await expect(card.locator(".badge.green")).toBeVisible();
+});
+
+test("synonyms choice answer marks correct", async ({ page }) => {
+  await register(page);
+  await openTestCard(page, 7);
+  await page.locator("#subjectBody .card.tap").nth(2).click(); // שאלות בחירה — שאלה 1: אויב
+  await expect(page.locator("#view-topic.active")).toBeVisible();
+  const card = page.locator("#topicBody .qcard").first();
+  await card.locator(".choicebtn", { hasText: "צר" }).first().click();
+  await card.getByRole("button", { name: /בדוק/ }).click();
+  await expect(card.locator(".badge.green")).toBeVisible();
+});
+
 test("checking an answer keeps the scroll position (no jump to top)", async ({ page }) => {
   await register(page);
   await openTestCard(page, 5); // t10 (30.11)
