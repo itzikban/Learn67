@@ -137,10 +137,10 @@ test("financial education test (t10) opens with 4 topics of 10 questions each", 
   }
 });
 
-// ---------- מילים נרדפות (t11, תרגול 17.12.2026) ----------
+// ---------- מילים נרדפות (t11, תרגול ללא תאריך יעד) ----------
 test("synonyms practice (t11) opens with 3 topics (28/20/12 questions)", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 7); // ממוין לפי תאריך: t11 (17.12) הוא הכרטיס השמיני, אחרי t6 (13.12)
+  await openTestCard(page, 10); // t11 ללא תאריך — אחרון בלוח
   await expect(page.locator("#subjectBody .card.tap")).toHaveCount(3);
   const counts = [28, 20, 12];
   for (let i = 0; i < 3; i++) {
@@ -158,7 +158,7 @@ test("synonyms practice (t11) opens with 3 topics (28/20/12 questions)", async (
 
 test("synonyms typing answer marks correct", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 7);
+  await openTestCard(page, 10);
   await page.locator("#subjectBody .card.tap").nth(0).click(); // מהלוח — שאלה 1: אויב
   await expect(page.locator("#view-topic.active")).toBeVisible();
   const card = page.locator("#topicBody .qcard").first();
@@ -169,7 +169,7 @@ test("synonyms typing answer marks correct", async ({ page }) => {
 
 test("synonyms choice answer marks correct", async ({ page }) => {
   await register(page);
-  await openTestCard(page, 7);
+  await openTestCard(page, 10);
   await page.locator("#subjectBody .card.tap").nth(2).click(); // שאלות בחירה — שאלה 1: אויב
   await expect(page.locator("#view-topic.active")).toBeVisible();
   const card = page.locator("#topicBody .qcard").first();
