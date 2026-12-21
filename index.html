@@ -1076,11 +1076,11 @@ const TESTS = [
   {id:"t4", subject:"science", label:"מדעים וטכנולוגיה",   date:"2026-11-17", kind:"מבחן",   desc:""},
   {id:"t5", subject:"math",    label:"גיאומטריה",          date:"2026-11-25", kind:"מבחן",   desc:"זוויות, מאונכות, מקבילות, שוויון צלעות במצולעים"},
   {id:"t6", subject:"eng",     label:"אנגלית",             date:"2026-12-13", kind:"מבחן",   desc:"אותיות Aa Bb Dd Nn Gg ואוצר מילים: משפחה, צבעים, מספרים 0 עד 12, בבית, חיות ואוכל (טווח 13 עד 18.12)"},
-  {id:"t7", subject:"math",    label:"מתמטיקה",           date:"2026-12-22", kind:"הערכה", desc:""},
+  {id:"t7", subject:"math",    label:"מתמטיקה",           date:"2026-12-23", kind:"הערכה", desc:""},
   {id:"t8", subject:"lang",    label:"שפה",               date:"2027-01-07", kind:"מיפוי",  desc:""},
   {id:"t9", subject:"mixed",   label:"מתמטיקה ואנגלית",    date:"2027-01-11", kind:"מיפוי",  desc:""},
 {"id":"t10","subject":"fin","label":"חינוך פיננסי","date":"2026-11-30","kind":"בוחן","desc":"איפה מנוהל הכסף: התפתחות אמצעי התשלום, הבנק וחשבון בנק, אמצעי תשלום — מזומן, כרטיס אשראי וצ'ק"},
-  {id:"t11", subject:"lang",    label:"מילים נרדפות",      date:"2026-12-17", kind:"תרגול", desc:"תרגול לקראת התחרות השכבתית: הקלדת המילים מהלוח, עוד דוגמאות, ושאלות בחירה"}];
+  {id:"t11", subject:"lang",    label:"מילים נרדפות",      date:null, kind:"תרגול", desc:"תרגול לקראת התחרות השכבתית: הקלדת המילים מהלוח, עוד דוגמאות, ושאלות בחירה"}];
 
 // ---------- מקצועות ----------
 const SUBJECTS = [
@@ -1172,10 +1172,12 @@ function daysUntil(dateStr){
   return Math.round((target - now) / 86400000);
 }
 function fmtDate(dateStr){
+  if(!dateStr) return "ללא תאריך יעד";
   const [y,m,d] = dateStr.split("-");
   return d+"."+m+"."+y;
 }
 function countdownText(dateStr){
+  if(!dateStr) return "תרגול חופשי";
   const n = daysUntil(dateStr);
   if(n < 0)  return "המבחן עבר";
   if(n === 0) return "המבחן היום! 😱";
@@ -1268,7 +1270,7 @@ function renderHome(){
 
   // לוח מבחנים — ממוין לפי תאריך
   const board = $("testsBoard"); board.innerHTML = "";
-  const sorted = TESTS.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const sorted = TESTS.slice().sort((a,b)=>(a.date||"9999")<(b.date||"9999")?-1:1);
   sorted.forEach(t=>{
     const ready = testReadiness(t);
     const grade = db.grades[t.id];
@@ -1579,7 +1581,7 @@ function renderGrades(){
     sum.innerHTML = "עוד לא הוזנו ציונים. אחרי כל מבחן ההורה מזין כאן את הציון.";
   } else {
     const vals = ids.map(id=>({id, g:Number(db.grades[id])}))
-                    .sort((a,b)=>TESTS.find(t=>t.id===a.id).date < TESTS.find(t=>t.id===b.id).date ? -1:1);
+                    .sort((a,b)=>(TESTS.find(t=>t.id===a.id).date||"9999") < (TESTS.find(t=>t.id===b.id).date||"9999") ? -1:1);
     const avg = Math.round(vals.reduce((s,v)=>s+v.g,0)/vals.length);
     let trend = "";
     if(vals.length>=2){
@@ -1589,7 +1591,7 @@ function renderGrades(){
     sum.innerHTML = "ממוצע: <b>"+bdi(avg)+"</b> "+esc(trend);
   }
   const body = $("gradesBody"); body.innerHTML = "";
-  const sorted = TESTS.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const sorted = TESTS.slice().sort((a,b)=>(a.date||"9999")<(b.date||"9999")?-1:1);
   sorted.forEach(t=>{
     const g = db.grades[t.id];
     const d = document.createElement("div");
@@ -1699,7 +1701,7 @@ function renderParents(){
   const body = $("parentsBody"); body.innerHTML="";
   renderPQueue(body);
   // דפי תשובות לפי מבחן (מהלוח) — כל מבחן מציג את הנושאים המשויכים אליו
-  const sorted = TESTS.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const sorted = TESTS.slice().sort((a,b)=>(a.date||"9999")<(b.date||"9999")?-1:1);
   sorted.forEach(t=>{
     const d = document.createElement("div");
     d.className = "card";
